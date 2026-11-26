@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eggman AI</title>
+<title>Bill the Chatbot</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -47,10 +47,7 @@ body {
   font-size: 27px;
 }
 
-h1 {
-  color: #ff941f;
-  margin: 0;
-}
+h1 { color: #ff941f; margin: 0; }
 
 .status {
   color: #aaa;
@@ -76,9 +73,7 @@ h1 {
   white-space: pre-wrap;
 }
 
-.bot {
-  background: #292e3b;
-}
+.bot { background: #292e3b; }
 
 .user {
   background: #ff8a00;
@@ -103,9 +98,7 @@ input {
   outline: none;
 }
 
-input:focus {
-  border-color: #ff8a00;
-}
+input:focus { border-color: #ff8a00; }
 
 button {
   background: #ff8a00;
@@ -116,9 +109,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: .5;
-}
+button:disabled { opacity: .5; }
 
 .footer {
   text-align: center;
@@ -130,31 +121,35 @@ button:disabled {
 </head>
 
 <body>
-
 <div class="chat">
+
   <div class="header">
-    <div class="logo">🍳</div>
+    <div class="logo">🤖</div>
     <div>
-      <h1>Eggman AI</h1>
-      <div class="status">● Restaurant Assistant</div>
+      <h1>Bill</h1>
+      <div class="status">● AI Restaurant Assistant</div>
     </div>
   </div>
 
   <div class="messages" id="messages">
     <div class="message bot">
-      Hello! Welcome to our restaurant! I'm Eggman AI. What can I help you with today? 🧡
+      Hey there! 👋 I'm Bill, your restaurant assistant.
+
+      Ask me anything! I'm here to help. 🧡
     </div>
   </div>
 
   <div class="controls">
-    <input id="question" placeholder="Ask Eggman anything...">
+    <input id="question" placeholder="Ask Bill anything...">
     <button id="send">Send</button>
   </div>
 
-  <div class="footer">POWERED BY EGGMAN THE FIRST 🍳</div>
+  <div class="footer">POWERED BY BILL</div>
 </div>
 
 <script>
+const API_URL = "YOUR_BACKEND_URL/api/chat";
+
 const messages = document.getElementById("messages");
 const input = document.getElementById("question");
 const send = document.getElementById("send");
@@ -172,37 +167,51 @@ function addMessage(text, type) {
 
 async function sendMessage() {
   const question = input.value.trim();
+
   if (!question || send.disabled) return;
 
   input.value = "";
   addMessage(question, "user");
 
-  history.push({ role: "user", content: question });
+  history.push({
+    role: "user",
+    content: question
+  });
 
   send.disabled = true;
-  const loading = addMessage("Eggman is thinking... 🍳", "bot");
+
+  const loading = addMessage("Bill is thinking... 🤖", "bot");
 
   try {
-    const response = await fetch("/api/chat", {
+    const response = await fetch(API_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: history })
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: history
+      })
     });
 
-    if (!response.ok) throw new Error("Connection failed");
+    if (!response.ok) throw new Error("AI connection failed");
 
     const data = await response.json();
-    if (!data.reply) throw new Error("No reply");
 
     loading.textContent = data.reply;
-    history.push({ role: "assistant", content: data.reply });
+
+    history.push({
+      role: "assistant",
+      content: data.reply
+    });
 
   } catch (error) {
     loading.textContent =
-      "Sorry! I'm having trouble connecting. Please try again.";
+      "Sorry! I'm having trouble connecting right now. Please try again.";
+    history.pop();
   }
 
   send.disabled = false;
+  input.focus();
   messages.scrollTop = messages.scrollHeight;
 }
 
@@ -212,6 +221,5 @@ input.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
 </script>
-
 </body>
 </html>
